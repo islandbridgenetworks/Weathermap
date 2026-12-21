@@ -17,9 +17,6 @@
   */
 function fix_gpc_string($input)
 {
-    if (true == function_exists('get_magic_quotes_gpc') && 1 == get_magic_quotes_gpc()) {
-        $input = stripslashes($input);
-    }
     return ($input);
 }
 
@@ -183,7 +180,7 @@ function list_weathermaps($mapdir)
 }
 function show_editor_startpage()
 {
-	global $mapdir, $WEATHERMAP_VERSION, $config_loaded, $cacti_found, $ignore_cacti,$configerror;
+	global $mapdir, $WEATHERMAP_VERSION, $config_loaded, $librenms_found, $ignore_librenms, $configerror, $action;
 
 	$fromplug = false;
 	if (isset($_REQUEST['plug']) && (intval($_REQUEST['plug'])==1) ) {

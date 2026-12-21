@@ -39,7 +39,6 @@
 	imageSaveAlpha($node_im, TRUE);
 	$nothing=imagecolorallocatealpha($node_im,128,0,0,127);
 	imagefill($node_im, 0, 0, $nothing);
-	imagedestroy($node_im);
 	
 	print "...nope. We got past the risky part, so that's good.\nYour GD library looks healthy.\n";
 	print ($env=='CLI'?"\n":"\n<p>");

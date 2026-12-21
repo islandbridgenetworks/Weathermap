@@ -43,17 +43,23 @@ $valid_show_interfaces = array (
 		exit;
 	}
 
-	chdir($librenms_base . '/plugins/Weathermap');
+	chdir(__DIR__);
 	$librenms_found = true;
 
 	/* Validate configuration, see defaults.inc.php for explaination */
-	if (in_array ($config['plugins']['Weathermap']['sort_if_by'], $valid_sort_if_by))
-		$weathermap_config['sort_if_by'] = $config['plugins']['Weathermap']['sort_if_by'];
+	$sort_if_by = \App\Facades\LibrenmsConfig::get('plugins.Weathermap.sort_if_by', 'ifAlias');
+	if (in_array ($sort_if_by, $valid_sort_if_by, true))
+		$weathermap_config['sort_if_by'] = $sort_if_by;
 
-	if (in_array ($config['plugins']['Weathermap']['show_interfaces'], $valid_show_interfaces))
-		$weathermap_config['show_interfaces'] = $valid_show_interfaces[$config['plugins']['Weathermap']['show_interfaces']];
-	elseif (validate_device_id ($config['plugins']['Weathermap']['show_interfaces']))
-		$weathermap_config['show_interfaces'] = $config['plugins']['Weathermap']['show_interfaces'];
+	$show_interfaces = (string) \App\Facades\LibrenmsConfig::get('plugins.Weathermap.show_interfaces', 'all');
+	if (isset ($valid_show_interfaces[$show_interfaces]))
+		$weathermap_config['show_interfaces'] = $valid_show_interfaces[$show_interfaces];
+	elseif (ctype_digit ($show_interfaces))
+		$weathermap_config['show_interfaces'] = (int) $show_interfaces;
+	else
+		$weathermap_config['show_interfaces'] = -1;
+
+	$base_url = \App\Facades\LibrenmsConfig::get('base_url', '');
 
 
 // ******************************************
@@ -81,7 +87,7 @@ if(isset($_REQUEST['command']) && $_REQUEST["command"]=='link_step2')
 	{
 		var graph_url, hover_url;
 
-		var base_url = '<?php echo isset($config['base_url'])?$config['base_url']:''; ?>';
+		var base_url = '<?php echo htmlspecialchars($base_url, ENT_QUOTES); ?>';
 
 		if (typeof window.opener == "object") {
 
@@ -173,7 +179,7 @@ if(isset($_REQUEST['command']) && $_REQUEST["command"]=='link_step1')
         {
                 var graph_url, hover_url;
 
-                var base_url = '<?php echo isset($config['base_url'])?$config['base_url']:''; ?>';
+                var base_url = '<?php echo htmlspecialchars($base_url, ENT_QUOTES); ?>';
 
                 if (typeof window.opener == "object") {
 
@@ -313,7 +319,7 @@ if($hosts->isNotEmpty()) {
 	/*
 	 * Query interfaces (if we should)...
 	 */
-	$result = Null;
+	$devices = null;
 	if ($host_id != 0) {
 	    $devices = \App\Models\Device::when($host_id > 0, function ($query) use ($host_id) {
 	        $query->where('device_id', $host_id);
@@ -433,7 +439,7 @@ if(isset($_REQUEST['command']) && $_REQUEST["command"]=='node_step1')
 		// This is the section that sets the Node Properties
 		var graph_url, hover_url;
 
-		var base_url = '<?php echo isset($config['base_url'])?$config['base_url']:''; ?>';
+		var base_url = '<?php echo htmlspecialchars($base_url, ENT_QUOTES); ?>';
 
 		if (typeof window.opener == "object") {
 
