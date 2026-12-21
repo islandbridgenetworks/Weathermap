@@ -50,7 +50,12 @@ else
 
 // Load the librenms config
 chdir($librenms_base);
-$config = json_decode(`./config_to_json.php`, true);
+$config = json_decode((string) shell_exec('./lnms config:get --dump'), true);
+if (!is_array($config))
+{
+    echo "ERROR: could not read the LibreNMS config. Run this as the librenms user.\n";
+    exit(1);
+}
 
 // Change to directory that map-poller is in.
 chdir(__DIR__);
@@ -63,22 +68,22 @@ if (is_dir($conf_dir))
         {
             if ("." != $file && ".." != $file && ".htaccess" != $file && "index.php" != $file)
             {
-                $cmd = "php ./weathermap.php --config $conf_dir/$file --base-href $basehref";
+                $cmd = escapeshellarg(PHP_BINARY)." ./weathermap.php --config ".escapeshellarg("$conf_dir/$file")." --base-href ".escapeshellarg($basehref);
 
                 if (!empty($config['rrdcached']))
                 {
                     if (str_contains($config['rrdcached'], 'unix'))
                     {
-                        $cmd = $cmd." --daemon ".$config['rrdcached'];
+                        $cmd = $cmd." --daemon ".escapeshellarg($config['rrdcached']);
                     }
                     else
                     {
-                        $cmd = $cmd." --daemon ".$config['rrdcached']." --chdir ''";
+                        $cmd = $cmd." --daemon ".escapeshellarg($config['rrdcached'])." --chdir ''";
                     }
                 }
                 else
                 {
-                    $cmd = $cmd." --chdir ".$config['rrd_dir'];
+                    $cmd = $cmd." --chdir ".escapeshellarg($config['rrd_dir']);
                 }
 
                 $fp = popen($cmd, 'r');

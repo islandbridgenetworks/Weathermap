@@ -5,8 +5,6 @@
 // Copyright Howard Jones, 2005-2020 howie@thingy.com
 // http://www.network-weathermap.com/
 // Released under the MIT License
-require_once 'Console/Getopt.php';
-
 require_once "lib/Weathermap.class.php";
 
 include_once 'config.inc.php';
@@ -33,40 +31,35 @@ $rrdtool="/usr/bin/rrdtool";
 // (on Windows, use / instead of \ in pathnames - c:/rrdtool/bin/rrdtool.exe for example)
 // **************************************************************************************
 
-// initialize object
-$cg=new Console_Getopt();
-$short_opts='';
 $long_opts=array
 	(
 		"version",
 		"help",
-		"image-uri=",
-		"base-href=",
-		"config=",
-		"output=",
+		"image-uri:",
+		"base-href:",
+		"config:",
+		"output:",
 		"debug",
 		"uberdebug",
 		"stats",
-		"define=",
+		"define:",
 		"no-data",
 		"randomdata",
-		"htmloutput=",
+		"htmloutput:",
 		"dumpafter",
 		"bulge",
 		"sizedebug",
-		"dumpconfig=",
-        "daemon=",
-		"chdir="
+		"dumpconfig:",
+		"daemon:",
+		"chdir:"
 	);
 
-$args=$cg->readPHPArgv();
-
-$ret=$cg->getopt($args, $short_opts, $long_opts);
-
-$pear = new PEAR;
-if ($pear->isError($ret)) { die ("Error in command line: " . $ret->getMessage() . "\n (try --help)\n"); }
-
-$gopts=$ret[0];
+// native getopt, no PEAR needed. Same shape as Console_Getopt gave us.
+$gopts=array();
+foreach (getopt('', $long_opts) as $opt=>$values)
+{
+	foreach ((array)$values as $value) { $gopts[]=array('--'.$opt, $value); }
+}
 
 $options_output = array();
 
@@ -125,14 +118,6 @@ if (sizeof($gopts) > 0)
 		case '--debug':
 			$options_output['debugging'] = TRUE;
 			$weathermap_debugging=TRUE;
-			
-			// enable assertion handling
-			assert_options(ASSERT_ACTIVE, 1);
-			assert_options(ASSERT_WARNING, 0);
-			assert_options(ASSERT_QUIET_EVAL, 1);
-
-			// Set up the callback
-			assert_options(ASSERT_CALLBACK, 'my_assert_handler');
 			
 			break;
 
@@ -327,7 +312,7 @@ if ($map->ReadConfig($configfile))
 	if ($dumpconfig != '')
 		$map->WriteConfig($dumpconfig);
 
-	if ($dumpstats != '')
+	if ($dumpstats)
 		$map->DumpStats();
 
 	if ($dumpafter == 1)
