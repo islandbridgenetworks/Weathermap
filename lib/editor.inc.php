@@ -111,7 +111,7 @@ function list_weathermaps($mapdir)
 {
     //return array of Weathermaps
     //
-    global $WEATHERMAP_VERSION, $config_loaded, $cacti_found, $ignore_cacti,$configerror, $action;
+    global $WEATHERMAP_VERSION, $config_loaded, $configerror, $action;
 
     $files = array();
     $titles = array();

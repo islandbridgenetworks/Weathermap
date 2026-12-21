@@ -1,5 +1,7 @@
 <?php
 
+class WeathermapInternalFail extends Exception {}
+
 /**
  * A Line is simply a Vector that passes through a Point
  */

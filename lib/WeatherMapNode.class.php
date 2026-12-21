@@ -397,8 +397,6 @@ class WeatherMapNode extends WeatherMapItem
 					$col1 = $this->colours[OUT];
 					$col2 = $this->colours[IN];
 					
-					assert('!is_null($col1)');
-					assert('!is_null($col2)');
 					
 					imagefilledarc($icon_im, $rx-1, $ry, $size, $size, 270,90, $col1->gdallocate($icon_im), IMG_ARC_PIE);
 					imagefilledarc($icon_im, $rx+1, $ry, $size, $size, 90,270, $col2->gdallocate($icon_im), IMG_ARC_PIE);
@@ -763,7 +761,6 @@ class WeatherMapNode extends WeatherMapItem
 	function CopyFrom(&$source)
 	{
 		wm_debug("Initialising NODE $this->name from $source->name\n");
-		assert('is_object($source)');
 		
 		foreach (array_keys($this->inherit_fieldlist)as $fld) {
 			if($fld != 'template') $this->$fld=$source->$fld;

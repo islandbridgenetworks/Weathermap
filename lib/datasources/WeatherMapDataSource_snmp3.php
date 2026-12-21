@@ -168,10 +168,6 @@ class WeatherMapDataSource_snmp3 extends WeatherMapDataSource
      */
     public function buildSNMPParams(&$map, $profileName)
     {
-        # snmp3_PROFILE1_import 33
-        #
-        # OR
-        #
         # snmp3_PROFILE1_username
         # snmp3_PROFILE1_seclevel
         # snmp3_PROFILE1_authproto
@@ -179,81 +175,11 @@ class WeatherMapDataSource_snmp3 extends WeatherMapDataSource
         # snmp3_PROFILE1_privproto
         # snmp3_PROFILE1_privpass
 
-        $import = $map->get_hint("snmp3_" . $profileName . "_import");
-
-        $params = array();
-
-        if (is_null($import)) {
-            // If they are explicitly defined...
-            wm_debug("SNMPv3 ReadData: no import, defining profile $profileName from SET variables\n");
-            foreach ($this->snmpParamDefaults as $keyname => $default) {
-                $params[$keyname] = $map->get_hint("snmp3_" . $profileName . "_" . $keyname, $default);
-            }
-        } else {
-            // if they are to be copied from a Cacti profile...
-            $import = intval($import);
-            wm_debug("SNMPv3 ReadData: will try to import profile $profileName from Cacti host id $import\n");
-
-            $params = $this->copyParamsFromCacti($profileName, $import);
-        }
-        return $params;
-    }
-
-    /**
-     * @param $profileName
-     * @param $hostId
-     * @return mixed
-     */
-    private function copyParamsFromCacti($profileName, $hostId)
-    {
         $params = array();
 
         foreach ($this->snmpParamDefaults as $keyname => $default) {
-            $params[$keyname] = $default;
+            $params[$keyname] = $map->get_hint("snmp3_" . $profileName . "_" . $keyname, $default);
         }
-
-        if (!function_exists("db_fetch_row")) {
-            wm_warn("SNMPv3 ReadData snmp3_" . $profileName . "_import is set but not running in Cacti");
-            return $params;
-        }
-        // TODO: this is something that should be cached or done in prefetch
-        $result = \db_fetch_assoc(
-            sprintf(
-                "select * from host where snmp_version=3 and id=%d LIMIT 1",
-                $hostId
-            )
-        );
-
-        if (!$result) {
-            wm_warn("SNMPv3 ReadData snmp3_" . $profileName . "_import failed to read data from Cacti host id $hostId");
-            return $params;
-        }
-
-        $dbFieldMapping = array(
-            "username" => "snmp_username",
-            "authpass" => "snmp_password",
-            "privpass" => "snmp_priv_passphrase",
-            "authproto" => "snmp_auth_protocol",
-            "privproto" => "snmp_priv_protocol"
-        );
-
-        foreach ($dbFieldMapping as $param => $fieldname) {
-            $params[$param] = $result[0][$fieldname];
-        }
-
-        if ($params['privproto'] == "[None]" || $params['privpass'] == '') {
-            $params['seclevel'] = "authNoPriv";
-            $params['privproto'] = "";
-        } else {
-            $params['seclevel'] = "authPriv";
-        }
-
-        wm_debug(sprintf(
-                "SNMPv3 ReadData Imported Cacti info for device %d into profile named %s\n",
-                $hostId,
-                $profileName)
-        );
-
         return $params;
     }
 

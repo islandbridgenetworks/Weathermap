@@ -4,16 +4,11 @@
 //     filename.rrd:ds_in:ds_out
 //     filename.rrd:ds_in:ds_out
 
-include_once(dirname(__FILE__)."/../ds-common.php");
-include_once(dirname(__FILE__)."/../database.php");
-
 class WeatherMapDataSource_rrd extends WeatherMapDataSource 
 {
 
     function Init(&$map)
     {
-        global $config;
-
         if (file_exists($map->rrdtool))
         {
             if((function_exists('is_executable')) && (!is_executable($map->rrdtool)))
@@ -33,11 +28,6 @@ class WeatherMapDataSource_rrd extends WeatherMapDataSource
             wm_warn("RRD DS: Can't find RRDTOOL. Check line 29 of the 'weathermap' script.\nRRD-based TARGETs will fail. [WMRRD02]\n");
         }
         
-        if($map->context=='cacti')
-        {    // unlikely to ever occur
-            wm_warn("RRD DS: Can't find RRDTOOL. Check your Cacti config. [WMRRD03]\n");
-        }
-
         return(FALSE);
     }
 
@@ -352,8 +342,6 @@ class WeatherMapDataSource_rrd extends WeatherMapDataSource
     // data_time is intended to allow more informed graphing in the future
     function ReadData($targetstring, &$map, &$item)
     {
-        global $config;
-
         $dsnames[IN] = "traffic_in";
         $dsnames[OUT] = "traffic_out";
         $data[IN] = NULL;
@@ -460,28 +448,8 @@ class WeatherMapDataSource_rrd extends WeatherMapDataSource
             $end = "start+".$period;
         }
 
-        $use_poller_output = intval($map->get_hint('rrd_use_poller_output'));
-        $nowarn_po_agg = intval($map->get_hint("nowarn_rrd_poller_output_aggregation"));
         $aggregatefunction = $map->get_hint('rrd_aggregate_function');
 
-        if($aggregatefunction != '' && $use_poller_output==1)
-        {
-            $use_poller_output=0;
-            if($nowarn_po_agg==0)
-            {
-                wm_warn("Can't use poller_output for rrd-aggregated data - disabling rrd_use_poller_output [WMRRD10]\n");
-            }
-        }
-
-        if($use_poller_output == 1)
-        {
-            wm_debug("Going to try poller_output, as requested.\n");
-            WeatherMapDataSource_rrd::wmrrd_read_from_poller_output($rrdfile,"AVERAGE",$start,$end, $dsnames, $data,$map, $data_time,$item);
-        }
-
-        // if poller_output didn't get anything, or if it couldn't/didn't run, do it the old-fashioned way
-        // - this will still be the case for the first couple of runs after enabling poller_output support
-        //   because there won't be valid data in the weathermap_data table yet.
         if( ($dsnames[IN]!='-' && $data[IN] === NULL) || ($dsnames[OUT] !='-' && $data[OUT] === NULL) )
         {
             if($aggregatefunction != '')

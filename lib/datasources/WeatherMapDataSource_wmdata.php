@@ -21,13 +21,13 @@ class WeatherMapDataSource_wmdata extends WeatherMapDataSource
 
         $matches = 0;
 
-        if( preg_match("/^wmdata:([^:]*):(.*)", $targetstring, $matches)) {
+        if( preg_match("/^wmdata:([^:]*):(.*)$/", $targetstring, $matches)) {
             $datafile = $matches[1];
             $dataname = $matches[2];
         }
 
         if( file_exists($datafile)) {
-            $fd = fopen($targetstring, "r");
+            $fd = fopen($datafile, "r");
             if ($fd) {
                 $found = false;
                 while (!feof($fd)) {
@@ -60,8 +60,8 @@ class WeatherMapDataSource_wmdata extends WeatherMapDataSource
 
 
         wm_debug( sprintf("WMData ReadData: Returning (%s, %s, %s)\n",
-		        string_or_null($data[IN]),
-		        string_or_null($data[OUT]),
+		        var_export($data[IN], true),
+		        var_export($data[OUT], true),
 		        $data_time
         	));
 

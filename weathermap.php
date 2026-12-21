@@ -328,16 +328,4 @@ if ($map->ReadConfig($configfile))
 }
 else { die ("\n\nCould not read Weathermap config file. No output produced. Maybe try --help?\n"); }
 
-
-
-function my_assert_handler($file, $line, $code)
-{
-    echo "Assertion Failed:
-        File $file
-        Line $line
-        Code $code";
-	debug_print_backtrace();
-	exit();
-}
-
 // vim:ts=4:sw=4:

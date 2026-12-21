@@ -281,10 +281,8 @@ class WeatherMap extends WeatherMapBase
     var $fonts;
     var $basehref;
     var $image;
-
-	function WeatherMap(){
-		return __construct();
-	}
+    var $scales;
+    var $keycache = array();
 
 	function __construct()
 	{
@@ -417,10 +415,6 @@ class WeatherMap extends WeatherMapBase
 //                $this->defaultlink = $this->links['DEFAULT'];
 //                $this->defaultnode = $this->nodes['DEFAULT'];
 
-        assert('is_object($this->nodes[":: DEFAULT ::"])');
-        assert('is_object($this->links[":: DEFAULT ::"])');
-        assert('is_object($this->nodes["DEFAULT"])');
-        assert('is_object($this->links["DEFAULT"])');
 
 // ************************************
 
@@ -592,7 +586,6 @@ class WeatherMap extends WeatherMapBase
     {
         # debug("ProcessString: input is $input\n");
 
-        assert('is_scalar($input)');
 
         $context_description = strtolower($context->my_type());
         if ($context_description != "map") {
@@ -785,7 +778,6 @@ class WeatherMap extends WeatherMapBase
             $dsplugins[$ds_class] = new $ds_class;
             wm_debug("Running $ds_class" . "->Init()\n");
             # $ret = call_user_func(array($ds_class, 'Init'), $this);
-            assert('isset($this->plugins["data"][$ds_class])');
 
             $ret = $this->plugins['data'][$ds_class]->Init($this);
 
@@ -2176,7 +2168,6 @@ class WeatherMap extends WeatherMapBase
                                     $val = $matches[$val];
                                 }
 
-                                assert('is_object($curobj)');
 
                                 if (preg_match('/^(.*)\[([^\]]+)\]$/', $key, $m)) {
                                     $index = constant($m[2]);
