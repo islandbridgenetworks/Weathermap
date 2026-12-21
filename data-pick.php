@@ -37,6 +37,8 @@ $valid_show_interfaces = array (
 
     $init_modules = ['web', 'auth'];
     require $librenms_base . '/includes/init.php';
+    // the LibreNMS boot blanks default_mimetype, and with no Content-Type Apache serves an empty page
+    ini_restore('default_mimetype');
 
 	if (!Auth::check()) {
 		header('Location: /');

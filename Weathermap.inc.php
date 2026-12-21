@@ -17,7 +17,7 @@ if(! is_writable('plugins/Weathermap/configs')) {
     </div>
   </div>');
 } else {
-  echo ('Click <a href="plugins/Weathermap/editor.php">here to access the editor</a> where you can create and manage maps.');
+  echo ('Click <a href="plugins/Weathermap/mapeditor.php">here to access the editor</a> where you can create and manage maps. The <a href="plugins/Weathermap/editor.php">old editor</a> is still there.');
   $directory = 'plugins/Weathermap/output/';
   $images = glob($directory . "*.png");
   echo('<div class="container">
