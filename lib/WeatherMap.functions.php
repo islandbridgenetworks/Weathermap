@@ -37,6 +37,24 @@ function wm_module_checks()
 	return (TRUE);
 }
 
+// strftime() is deprecated since PHP 8.1. Same format codes, English names only.
+function wm_strftime($format, $timestamp)
+{
+	static $codes = array(
+		'a'=>'D', 'A'=>'l', 'd'=>'d', 'e'=>'j', 'u'=>'N', 'w'=>'w',
+		'b'=>'M', 'B'=>'F', 'h'=>'M', 'm'=>'m', 'y'=>'y', 'Y'=>'Y',
+		'H'=>'H', 'I'=>'h', 'l'=>'g', 'M'=>'i', 'S'=>'s', 'p'=>'A', 'P'=>'a',
+		'Z'=>'T', 'z'=>'O', 's'=>'U',
+		'D'=>'m/d/y', 'F'=>'Y-m-d', 'T'=>'H:i:s', 'R'=>'H:i', 'r'=>'h:i:s A',
+		'c'=>'D M j H:i:s Y', 'x'=>'m/d/y', 'X'=>'H:i:s',
+	);
+
+	return preg_replace_callback('/%(.)/', function ($m) use ($codes, $timestamp) {
+		if ($m[1] == '%') { return '%'; }
+		return isset($codes[$m[1]]) ? date($codes[$m[1]], (int)$timestamp) : $m[0];
+	}, $format);
+}
+
 function wm_debug($string)
 {
 	global $weathermap_debugging;
@@ -61,22 +79,16 @@ function wm_debug($string)
 			if(is_array($weathermap_debug_suppress) && in_array(strtolower($function),$weathermap_debug_suppress)) return;
 		}
 
-		// use Cacti's debug log, if we are running from the poller
-		if (function_exists('debug_log_insert') && (!function_exists('show_editor_startpage')))
-		{ cacti_log("DEBUG:$calling_fn " . ($weathermap_map==''?'':$weathermap_map.": ") . rtrim($string), true, "WEATHERMAP"); }
-		else
-		{
-			$stderr=fopen('php://stderr', 'w');
-			fwrite($stderr, "DEBUG:$calling_fn " . ($weathermap_map==''?'':$weathermap_map.": ") . $string);
-			fclose ($stderr);
+		$stderr=fopen('php://stderr', 'w');
+		fwrite($stderr, "DEBUG:$calling_fn " . ($weathermap_map==''?'':$weathermap_map.": ") . $string);
+		fclose ($stderr);
 
-			// mostly this is overkill, but it's sometimes useful (mainly in the editor)
-			if(1==0)
-			{
-				$log=fopen('debug.log', 'a');
-				fwrite($log, "DEBUG:$calling_fn " . ($weathermap_map==''?'':$weathermap_map.": ") . $string);
-				fclose ($log);
-			}
+		// mostly this is overkill, but it's sometimes useful (mainly in the editor)
+		if(1==0)
+		{
+			$log=fopen('debug.log', 'a');
+			fwrite($log, "DEBUG:$calling_fn " . ($weathermap_map==''?'':$weathermap_map.": ") . $string);
+			fclose ($log);
 		}
 	}
 }
@@ -109,15 +121,9 @@ function wm_warn($string,$notice_only=FALSE)
 	
 	$message .= ($weathermap_map==''?'':$weathermap_map.": ") . rtrim($string);
 	
-	// use Cacti's debug log, if we are running from the poller
-	if (function_exists('cacti_log') && (!function_exists('show_editor_startpage')))
-	{ cacti_log($message, true, "WEATHERMAP"); }
-	else
-	{
-		$stderr=fopen('php://stderr', 'w');
-		fwrite($stderr, $message."\n");
-		fclose ($stderr);
-	}
+	$stderr=fopen('php://stderr', 'w');
+	fwrite($stderr, $message."\n");
+	fclose ($stderr);
 }
 
 function js_escape($str, $wrap=TRUE)
@@ -1979,7 +1985,7 @@ function wm_draw_marker_diamond($im, $col, $x, $y, $size=10)
 		
 	$num_points = 4;
 
-	imagepolygon($im, $points, $num_points, $col);
+	imagepolygon($im, $points, $col);
 }
 
 function wm_draw_marker_box($im, $col, $x, $y, $size=10)
@@ -2000,7 +2006,7 @@ function wm_draw_marker_box($im, $col, $x, $y, $size=10)
 		
 	$num_points = 4;
 
-	imagepolygon($im, $points, $num_points, $col);
+	imagepolygon($im, $points, $col);
 }
 
 function wm_draw_marker_circle($im, $col, $x, $y, $size=10)

@@ -66,7 +66,7 @@
     print "\n----------------------------------------------------\nWeathermap Pre-Install Checker\n\n";     
 	print "This script checks for some common problems with your PHP and server\nenvironment that may stop Weathermap or the Editor from working.\n\n";
 	print "NOTE: You should run this script as both a web page AND from the\ncommand-line, as the environment can be different in each.\n";
-        print "\nThis is the PHP version that is responsible for \n* creating maps from the Cacti poller\n* the command-line weathermap tool\n\n";
+        print "\nThis is the PHP version that is responsible for \n* creating maps from the cron poller\n* the command-line weathermap tool\n\n";
         print "PHP Basics\n----------\n";
         print wordwrap("This is PHP Version $php_version running on \"$php_os\" with a memory_limit of '$mem_allowed'. $mem_warning\n");
         print "\nThe php.ini file was $ini_file\n$extra_ini\n\n";
@@ -99,7 +99,7 @@
     <p>This page checks for some common problems with your PHP and server environment that may stop Weathermap or the Editor from working.</p>
 	<p>NOTE: You should run this script as a web page AND from the command-line, as the environment can be different in each.</p>
       <h2>PHP Basics</h2><p>This is the PHP version that is responsible for</p><ul>
-      <li>The web-based editor</li><li>Building maps with Rebuild Now from Cacti</li></ul>
+      <li>The web-based editor</li></ul>
       <p>This is PHP Version <?php echo $php_version ?> running on "<?php echo $php_os ?>" with a memory_limit of '<?php echo $mem_allowed ?>'. <?php echo $mem_warning ?></p>
       <p>The php.ini file was <?php echo $ini_file ?></p>
       <p><?php echo $extra_ini ?></p>
@@ -128,30 +128,13 @@
                   'imagejpeg' => array(FALSE,FALSE,'JPEG output support','an optional part of the GD library and the "gd" PHP extension'),
                   'imagegif' => array(FALSE,FALSE,'GIF output support','an optional part of the GD library and the "gd" PHP extension'),
 		  # 'imagefilter' => array(FALSE, FALSE, 'colorizing icons','a special function of the PHP-supplied GD library ONLY (not the external GD library'.($gdbuiltin?'':' that you are using').')'),
-		  'imagecopyresampled' => array(FALSE,FALSE,'Thumbnail creation in the Cacti plugin','an optional part of the GD library and the "gd" PHP extension'),
+		  'imagecopyresampled' => array(FALSE,FALSE,'Thumbnail creation','an optional part of the GD library and the "gd" PHP extension'),
                   'imagettfbbox' => array(FALSE,FALSE,'TrueType font support','an optional part of the GD library and the "gd" PHP extension'),
                   'memory_get_usage' => array(FALSE,TRUE,'memory-usage debugging','not supported on all PHP versions and platforms')                 
                 );    
     
 	$results=array();
 	
-      if($environment == 'CLI')
-      {
-            // Console_Getopt is only needed by the CLI tool.
-            $included = @include_once 'Console/Getopt.php';
-            
-            if($included != 1)
-            {
-                  $noncritical++;
-                  print wordwrap("The Console_Getopt PEAR module is not available. The CLI weathermap tool will not run without it (that may not be a problem, if you only intend to use Cacti).\n\n");
-            }
-            else
-            {
-                  print wordwrap("The Console_Getopt PEAR module is available. That's good!\n\n");
-            }
-            
-      }
-        
    foreach ($functions as $function=>$details)
     {
 		$exists = ""; $notes="";
@@ -259,6 +242,7 @@
       if($val != '')
       {
       $last = strtolower($val[strlen($val)-1]);
+      $val = (int)$val;
       switch($last) {
           // The 'G' modifier is available since PHP 5.1.0
           case 'g':

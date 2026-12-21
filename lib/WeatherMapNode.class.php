@@ -397,8 +397,6 @@ class WeatherMapNode extends WeatherMapItem
 					$col1 = $this->colours[OUT];
 					$col2 = $this->colours[IN];
 					
-					assert('!is_null($col1)');
-					assert('!is_null($col2)');
 					
 					imagefilledarc($icon_im, $rx-1, $ry, $size, $size, 270,90, $col1->gdallocate($icon_im), IMG_ARC_PIE);
 					imagefilledarc($icon_im, $rx+1, $ry, $size, $size, 90,270, $col2->gdallocate($icon_im), IMG_ARC_PIE);
@@ -507,7 +505,6 @@ class WeatherMapNode extends WeatherMapItem
 							$scaled = imagecreatetruecolor($new_width, $new_height);
 							imagealphablending($scaled,false);
 							imagecopyresampled($scaled, $icon_im, 0, 0, 0, 0, $new_width, $new_height, $icon_w, $icon_h);
-							imagedestroy($icon_im);
 							$icon_im = $scaled;
 
 						}
@@ -591,7 +588,7 @@ class WeatherMapNode extends WeatherMapItem
 		$temp_width = $bbox_x2-$bbox_x1;
 		$temp_height = $bbox_y2-$bbox_y1;
 		// create an image of that size and draw into it
-		$node_im=imagecreatetruecolor($temp_width,$temp_height );
+		$node_im=imagecreatetruecolor((int)$temp_width,(int)$temp_height );
 		// ImageAlphaBlending($node_im, FALSE);
 		imageSaveAlpha($node_im, TRUE);
 
@@ -616,8 +613,7 @@ class WeatherMapNode extends WeatherMapItem
 		// Draw the icon, if any
 		if(isset($icon_im))
 		{
-			imagecopy($node_im, $icon_im, $icon_x1, $icon_y1, 0, 0, imagesx($icon_im), imagesy($icon_im));
-			imagedestroy($icon_im);
+			imagecopy($node_im, $icon_im, (int)$icon_x1, (int)$icon_y1, 0, 0, imagesx($icon_im), imagesy($icon_im));
 		}
 
 		// Draw the label, if any
@@ -765,7 +761,6 @@ class WeatherMapNode extends WeatherMapItem
 	function CopyFrom(&$source)
 	{
 		wm_debug("Initialising NODE $this->name from $source->name\n");
-		assert('is_object($source)');
 		
 		foreach (array_keys($this->inherit_fieldlist)as $fld) {
 			if($fld != 'template') $this->$fld=$source->$fld;

@@ -238,7 +238,8 @@ class WeatherMap extends WeatherMapBase
 		$stamptext, $datestamp;
 	var $min_data_time, $max_data_time;
 	var $htmloutputfile,
-		$imageoutputfile;
+		$imageoutputfile,
+		$dataoutputfile;
 	var $htmlstylesheet;
 	var $defaultlink,
 		$defaultnode;
@@ -280,10 +281,8 @@ class WeatherMap extends WeatherMapBase
     var $fonts;
     var $basehref;
     var $image;
-
-	function WeatherMap(){
-		return __construct();
-	}
+    var $scales;
+    var $keycache = array();
 
 	function __construct()
 	{
@@ -302,6 +301,7 @@ class WeatherMap extends WeatherMapBase
 			'rrdtool_check' => '',
 			'background' => '',
 			'imageoutputfile' => '',
+			'dataoutputfile' => '',
 			'imageuri' => '',
 			'htmloutputfile' => '',
 			'htmlstylesheet' => '',
@@ -415,10 +415,6 @@ class WeatherMap extends WeatherMapBase
 //                $this->defaultlink = $this->links['DEFAULT'];
 //                $this->defaultnode = $this->nodes['DEFAULT'];
 
-        assert('is_object($this->nodes[":: DEFAULT ::"])');
-        assert('is_object($this->links[":: DEFAULT ::"])');
-        assert('is_object($this->nodes["DEFAULT"])');
-        assert('is_object($this->links["DEFAULT"])');
 
 // ************************************
 
@@ -590,7 +586,6 @@ class WeatherMap extends WeatherMapBase
     {
         # debug("ProcessString: input is $input\n");
 
-        assert('is_scalar($input)');
 
         $context_description = strtolower($context->my_type());
         if ($context_description != "map") {
@@ -783,7 +778,6 @@ class WeatherMap extends WeatherMapBase
             $dsplugins[$ds_class] = new $ds_class;
             wm_debug("Running $ds_class" . "->Init()\n");
             # $ret = call_user_func(array($ds_class, 'Init'), $this);
-            assert('isset($this->plugins["data"][$ds_class])');
 
             $ret = $this->plugins['data'][$ds_class]->Init($this);
 
@@ -1723,12 +1717,12 @@ class WeatherMap extends WeatherMapBase
 
         switch ($which) {
             case "MIN":
-                $stamp = strftime($this->minstamptext, $this->min_data_time);
+                $stamp = wm_strftime($this->minstamptext, $this->min_data_time);
                 $pos_x = $this->mintimex;
                 $pos_y = $this->mintimey;
                 break;
             case "MAX":
-                $stamp = strftime($this->maxstamptext, $this->max_data_time);
+                $stamp = wm_strftime($this->maxstamptext, $this->max_data_time);
                 $pos_x = $this->maxtimex;
                 $pos_y = $this->maxtimey;
                 break;
@@ -2174,7 +2168,6 @@ class WeatherMap extends WeatherMapBase
                                     $val = $matches[$val];
                                 }
 
-                                assert('is_object($curobj)');
 
                                 if (preg_match('/^(.*)\[([^\]]+)\]$/', $key, $m)) {
                                     $index = constant($m[2]);
@@ -3290,7 +3283,7 @@ class WeatherMap extends WeatherMapBase
         } else {
             $maptime = time();
         }
-        $this->datestamp = strftime($this->stamptext, $maptime);
+        $this->datestamp = wm_strftime($this->stamptext, $maptime);
 
         // do the basic prep work
         if ($this->background != '') {
@@ -3344,7 +3337,6 @@ class WeatherMap extends WeatherMapBase
 
             if ($bgimage) {
                 imagecopy($image, $bgimage, 0, 0, 0, 0, $this->width, $this->height);
-                imagedestroy($bgimage);
             }
 
             // Now it's time to draw a map
@@ -3537,7 +3529,6 @@ class WeatherMap extends WeatherMapBase
                     imagecopyresampled($imagethumb, $image, 0, 0, 0, 0, $this->thumb_width, $this->thumb_height,
                         $this->width, $this->height);
                     $result = imagepng($imagethumb, $thumbnailfile);
-                    imagedestroy($imagethumb);
 
 
                     if (($result == false)) {
@@ -3551,7 +3542,6 @@ class WeatherMap extends WeatherMapBase
             } else {
                 wm_warn("Skipping thumbnail creation, since we don't have the necessary function. [WMWARN17]");
             }
-            imagedestroy($image);
         }
     }
 
@@ -3575,7 +3565,6 @@ class WeatherMap extends WeatherMapBase
             // destroy all the images we created, to prevent memory leaks
 
             if (isset($node->image)) {
-                imagedestroy($node->image);
             }
             $node->owner = null;
             unset($node);
@@ -3700,7 +3689,7 @@ class WeatherMap extends WeatherMapBase
                             $note = str_replace('"', "&quot;", $note);
                             $overlibhtml .= $note;
                         }
-                        $overlibhtml .= "',DELAY,250,${left}${above}CAPTION,'" . $caption
+                        $overlibhtml .= "',DELAY,250,{$left}{$above}CAPTION,'" . $caption
                             . "');\"  onmouseout=\"return nd();\"";
 
                         foreach ($parts as $part) {

@@ -28,6 +28,7 @@ class WeatherMapDataSource_time extends WeatherMapDataSource {
 		$itemname = $item->name;
 
 		$matches=0;
+		$found=FALSE;
 
 		if(preg_match("/^time:(.*)$/",$targetstring,$matches))
 		{
@@ -50,10 +51,10 @@ class WeatherMapDataSource_time extends WeatherMapDataSource {
 					$data[IN] = $dateTime->format("H");
 					$data_time = time();
 					$data[OUT] = $dateTime->format("i");
-					$matches++;
+					$found=TRUE;
 				}
 			}	
-			if($matches==0)
+			if(!$found)
 			{
 				wm_warn ("Time ReadData: Couldn't recognize $timezone as a valid timezone name [WMTIME02]\n"); 
 			}			

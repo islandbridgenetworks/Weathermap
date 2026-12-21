@@ -4,7 +4,7 @@ This is a modification of the PHP Network Weathermap plugin for libreNMS, the id
 ----
 ### Prerequisites
 
-Network-WeatherMap requires php pear to work.
+PHP 8.4 or newer with the gd extension, and a current LibreNMS. PEAR is no longer needed.
 
 ### Installing Network-WeatherMap
 
@@ -34,4 +34,4 @@ Create your maps, please note when you create a MAP, please click Map Style, ens
 Also, ensure you set an output image filename and output HTML filename in Map Properties.
 I'd recommend you use the output folder as this is excluded from git updates (i.e enter output/mymap.png and output/mymap.html).
 
-Optional: If your install is in another directory than standard, set `$basehref` within `map-poller.php`.
+Optional: If your install is in another directory than standard, set `$basehref` within `config.inc.php`.

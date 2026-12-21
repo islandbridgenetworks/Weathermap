@@ -65,7 +65,7 @@ $log = '';
 if(!wm_module_checks())
 {
 	print "<b>Required PHP extensions are not present in your mod_php/ISAPI PHP module. Please check your PHP setup to ensure you have the GD extension installed and enabled.</b><p>";
-	print "If you find that the weathermap tool itself is working, from the command-line or Cacti poller, then it is possible that you have two different PHP installations. The Editor uses the same PHP that webpages on your server use, but the main weathermap tool uses the command-line PHP interpreter.<p>";
+	print "If you find that the weathermap tool itself is working, from the command-line or cron poller, then it is possible that you have two different PHP installations. The Editor uses the same PHP that webpages on your server use, but the main weathermap tool uses the command-line PHP interpreter.<p>";
 	print "<p>You should also run <a href=\"check.php\">check.php</a> to help make sure that there are no problems.</p><hr/>";
 	print "Here is a copy of the phpinfo() from your PHP web module, to help debugging this...<hr>";
 	phpinfo();
@@ -159,9 +159,7 @@ else
 		$im2 = imagecreate($x,$sampleheight + $keyheight);
 		imagecopy($im2,$im, 0,0, 0,0, $x, $sampleheight);
 		imagecopy($im2,$imkey, 0,$sampleheight, 0,0,  $x, $keyheight);
-		imagedestroy($im);
 		imagepng($im2);
-		imagedestroy($im2);
 
 		exit();        
 		break;
@@ -761,7 +759,7 @@ else
 
 		$target = wm_editor_sanitize_name($_REQUEST['param']);
 		
-		if(isset($map->links[target])) {
+		if(isset($map->links[$target])) {
 		    $log = "align link ".$target;	
 		    
 		    $a_y = $map->links[$target]->a->y;
@@ -794,7 +792,7 @@ else
 
 		$target = wm_editor_sanitize_name($_REQUEST['param']);
 		
-		if(isset($map->links[target])) {		    
+		if(isset($map->links[$target])) {		    
 		    $log = "align link ".$target;
     
 		    $a_x = $map->links[$target]->a->x;
@@ -982,10 +980,8 @@ else
 <head>
 <style type="text/css">
 <?php
-		// if the cacti config was included properly, then 
-		// this will be non-empty, and we can unhide the cacti links in the Link Properties box
-		// NOTE: change for libreNMS
-		if( ! isset($config['install_dir']) )
+		// only show the LibreNMS pick links when LibreNMS was found
+		if( ! $librenms_found )
 		{
 			echo "    .cactilink { display: none; }\n";
 			echo "    .cactinode { display: none; }\n";
